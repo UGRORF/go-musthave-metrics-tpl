@@ -9,10 +9,10 @@ type Server struct {
 	httpServer *http.Server
 }
 
-func NewServer(port string, handler *MetricHandler) *Server {
+func NewServer(addr string, handler *MetricHandler) *Server {
 	r := routerInit(handler)
 	httpServer := &http.Server{
-		Addr:    port,
+		Addr:    addr,
 		Handler: r,
 	}
 	return &Server{

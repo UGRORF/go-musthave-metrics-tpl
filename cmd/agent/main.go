@@ -1,8 +1,18 @@
 package main
 
-import "github.com/UGRORF/go-musthave-metrics-tpl/internal/agent"
+import (
+	"flag"
+
+	"github.com/UGRORF/go-musthave-metrics-tpl/internal/agent"
+)
 
 func main() {
-	a := agent.NewAgent("http://localhost:8080")
+	addr := flag.String("a", "localhost:8080", "Input URL of Server")
+	reportInterval := flag.Int("r", 10, "Frequency of sending metrics to the server")
+	pollInterval := flag.Int("p", 2, "Frequency of polling metrics from the package")
+
+	flag.Parse()
+
+	a := agent.NewAgent(*addr, *reportInterval, *pollInterval)
 	a.Start()
 }

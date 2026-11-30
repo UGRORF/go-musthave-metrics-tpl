@@ -5,6 +5,7 @@ import (
 	"math/rand"
 	"net/http"
 	"runtime"
+	"strings"
 	"time"
 )
 
@@ -16,7 +17,10 @@ type Agent struct {
 	reportInterval time.Duration
 }
 
-func NewAgent(baseURL string) *Agent {
+func NewAgent(baseURL string, reportInterval, pollInterval int) *Agent {
+	if !strings.HasPrefix(baseURL, "http://") {
+		baseURL = "http://" + baseURL
+	}
 	return &Agent{
 		httpClient: &http.Client{
 			Timeout: time.Second * 5,
@@ -26,8 +30,8 @@ func NewAgent(baseURL string) *Agent {
 			gauges:   make(map[string]float64),
 			counters: make(map[string]int64),
 		},
-		pollInterval:   time.Second * 2,
-		reportInterval: time.Second * 10,
+		pollInterval:   time.Second * time.Duration(pollInterval),
+		reportInterval: time.Second * time.Duration(reportInterval),
 	}
 }
 

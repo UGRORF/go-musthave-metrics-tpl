@@ -120,7 +120,7 @@ func TestAgent_CollectMetrics(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			agent := NewAgent("http://localhost:8080")
+			agent := NewAgent("localhost:8080", 10, 2)
 			for i := 0; i < tt.pollTimes; i++ {
 				agent.collectMetrics()
 			}
@@ -216,7 +216,7 @@ func TestAgent_SendMetrics(t *testing.T) {
 				w.WriteHeader(http.StatusOK)
 			}))
 			defer srv.Close()
-			agent := NewAgent(srv.URL)
+			agent := NewAgent(srv.URL, 10, 2)
 			agent.tempStorage = &tt.tempStorage
 			agent.sendMetrics()
 			assert.ElementsMatch(t, tt.want.paths, receivedPaths)
@@ -285,7 +285,7 @@ func TestAgent_SendRequest(t *testing.T) {
 				w.WriteHeader(tt.code)
 			}))
 			defer srv.Close()
-			agent := NewAgent(srv.URL)
+			agent := NewAgent(srv.URL, 10, 2)
 			err := agent.sendRequest(srv.URL + tt.path)
 
 			if tt.want.expectedErr {
