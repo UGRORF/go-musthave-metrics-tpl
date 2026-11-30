@@ -144,7 +144,7 @@ func TestServer_UpdateHandler(t *testing.T) {
 			method: http.MethodGet,
 			want: want{
 				code:        http.StatusMethodNotAllowed,
-				contentType: "text/plain; charset=utf-8",
+				contentType: "",
 			},
 		},
 	}
@@ -155,7 +155,9 @@ func TestServer_UpdateHandler(t *testing.T) {
 			metricStorage := repository.NewMemStorage()
 			metricService := service.NewMetricService(metricStorage)
 			metricHandler := NewMetricHandler(metricService)
-			metricHandler.updateHandler(w, request)
+			r := routerInit(metricHandler)
+			r.ServeHTTP(w, request)
+			//metricHandler.updateHandler(w, request)
 
 			res := w.Result()
 			assert.Equal(t, tt.want.code, res.StatusCode, tt.name)
