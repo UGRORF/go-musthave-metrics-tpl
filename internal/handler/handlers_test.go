@@ -157,7 +157,6 @@ func TestServer_UpdateHandler(t *testing.T) {
 			metricHandler := NewMetricHandler(metricService)
 			r := routerInit(metricHandler)
 			r.ServeHTTP(w, request)
-			//metricHandler.updateHandler(w, request)
 
 			res := w.Result()
 			assert.Equal(t, tt.want.code, res.StatusCode, tt.name)

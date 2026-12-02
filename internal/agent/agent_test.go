@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/UGRORF/go-musthave-metrics-tpl/internal/config"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -120,7 +121,12 @@ func TestAgent_CollectMetrics(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			agent := NewAgent("localhost:8080", 10, 2)
+			agentConfig := &config.AgentConfig{
+				Addr:           "localhost:8080",
+				ReportInterval: 10,
+				PollInterval:   2,
+			}
+			agent := NewAgent(agentConfig)
 			for i := 0; i < tt.pollTimes; i++ {
 				agent.collectMetrics()
 			}
@@ -216,7 +222,12 @@ func TestAgent_SendMetrics(t *testing.T) {
 				w.WriteHeader(http.StatusOK)
 			}))
 			defer srv.Close()
-			agent := NewAgent(srv.URL, 10, 2)
+			agentConfig := &config.AgentConfig{
+				Addr:           srv.URL,
+				ReportInterval: 10,
+				PollInterval:   2,
+			}
+			agent := NewAgent(agentConfig)
 			agent.tempStorage = &tt.tempStorage
 			agent.sendMetrics()
 			assert.ElementsMatch(t, tt.want.paths, receivedPaths)
@@ -285,7 +296,12 @@ func TestAgent_SendRequest(t *testing.T) {
 				w.WriteHeader(tt.code)
 			}))
 			defer srv.Close()
-			agent := NewAgent(srv.URL, 10, 2)
+			agentConfig := &config.AgentConfig{
+				Addr:           srv.URL,
+				ReportInterval: 10,
+				PollInterval:   2,
+			}
+			agent := NewAgent(agentConfig)
 			err := agent.sendRequest(srv.URL + tt.path)
 
 			if tt.want.expectedErr {

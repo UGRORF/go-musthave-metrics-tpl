@@ -1,6 +1,13 @@
 package repository
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+var (
+	ErrMetricNotFound = errors.New("metric not found")
+)
 
 type MemStorage struct {
 	gauges   map[string]float64
@@ -27,7 +34,7 @@ func (s *MemStorage) UpdateCounter(name string, value int64) error {
 func (s *MemStorage) GetGauge(name string) (float64, error) {
 	val, ok := s.gauges[name]
 	if !ok {
-		return 0, fmt.Errorf("gauge %s not found", name)
+		return 0, fmt.Errorf("%w: %s", ErrMetricNotFound, name)
 	}
 	return val, nil
 }
@@ -35,7 +42,7 @@ func (s *MemStorage) GetGauge(name string) (float64, error) {
 func (s *MemStorage) GetCounter(name string) (int64, error) {
 	val, ok := s.counters[name]
 	if !ok {
-		return 0, fmt.Errorf("counter %s not found", name)
+		return 0, fmt.Errorf("%w: %s", ErrMetricNotFound, name)
 	}
 	return val, nil
 }

@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"github.com/UGRORF/go-musthave-metrics-tpl/internal/config"
 )
 
 type Agent struct {
@@ -17,21 +19,21 @@ type Agent struct {
 	reportInterval time.Duration
 }
 
-func NewAgent(baseURL string, reportInterval, pollInterval int) *Agent {
-	if !strings.HasPrefix(baseURL, "http://") {
-		baseURL = "http://" + baseURL
+func NewAgent(cfg *config.AgentConfig) *Agent {
+	if !strings.HasPrefix(cfg.Addr, "http://") {
+		cfg.Addr = "http://" + cfg.Addr
 	}
 	return &Agent{
 		httpClient: &http.Client{
 			Timeout: time.Second * 5,
 		},
-		baseURL: baseURL,
+		baseURL: cfg.Addr,
 		tempStorage: &tempStorage{
 			gauges:   make(map[string]float64),
 			counters: make(map[string]int64),
 		},
-		pollInterval:   time.Second * time.Duration(pollInterval),
-		reportInterval: time.Second * time.Duration(reportInterval),
+		pollInterval:   time.Second * time.Duration(cfg.PollInterval),
+		reportInterval: time.Second * time.Duration(cfg.ReportInterval),
 	}
 }
 
@@ -86,7 +88,9 @@ func (a *Agent) sendMetrics() {
 			fmt.Printf("cannot send request for counter %s: %v\n", k, err)
 			continue
 		}
+		a.tempStorage.counters[k] = 0
 	}
+
 }
 
 func (a *Agent) sendRequest(url string) error {

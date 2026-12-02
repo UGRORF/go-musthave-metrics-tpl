@@ -20,13 +20,11 @@ func NewMetricService(repo MetricRepository) *MetricService {
 }
 
 func (s *MetricService) UpdateGauge(name string, value float64) error {
-	s.repo.UpdateGauge(name, value)
-	return nil
+	return s.repo.UpdateGauge(name, value)
 }
 
 func (s *MetricService) UpdateCounter(name string, value int64) error {
-	s.repo.UpdateCounter(name, value)
-	return nil
+	return s.repo.UpdateCounter(name, value)
 }
 
 func (s *MetricService) GetGauge(name string) (float64, error) {

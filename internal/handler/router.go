@@ -8,19 +8,11 @@ import (
 
 func routerInit(metricHandler *MetricHandler) *chi.Mux {
 	r := chi.NewRouter()
-	r.Use(middleware)
-	//r.Post("/update/{typeMetric}/{nameMetric}/{valueMetric}", metricHandler.updateHandler)
 
-	r.Post("/update/{typeMetric}/{nameMetric}/*", func(w http.ResponseWriter, r *http.Request) {
-		val := chi.URLParam(r, "*")
-		if val == "" {
-			http.Error(w, "Invalid value", http.StatusBadRequest)
-			return
-		}
-		rctx := chi.RouteContext(r.Context())
-		rctx.URLParams.Add("valueMetric", val)
-		metricHandler.updateHandler(w, r)
+	r.Post("/update/{typeMetric}/{nameMetric}/", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "Invalid value", http.StatusBadRequest)
 	})
+	r.Post("/update/{typeMetric}/{nameMetric}/{valueMetric}", metricHandler.updateHandler)
 
 	r.Get("/value/{typeMetric}/{nameMetric}", metricHandler.getValueMetricHandler)
 	r.Get("/", metricHandler.getAllMetricsHandler)
