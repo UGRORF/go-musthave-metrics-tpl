@@ -69,7 +69,8 @@ func (s *MetricHandler) updateHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err = s.metricService.UpdateCounter(nameMetric, value); err != nil {
-			http.Error(w, "Invalid value", http.StatusBadRequest)
+			log.Printf("failed to update counter %s: %v", nameMetric, err)
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
 	} else if typeMetric == models.Gauge {
@@ -79,7 +80,8 @@ func (s *MetricHandler) updateHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err = s.metricService.UpdateGauge(nameMetric, value); err != nil {
-			http.Error(w, "Invalid value", http.StatusBadRequest)
+			log.Printf("failed to update gauge %s: %v", nameMetric, err)
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
 	} else {

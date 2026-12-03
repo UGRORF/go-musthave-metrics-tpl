@@ -20,14 +20,16 @@ type Agent struct {
 }
 
 func NewAgent(cfg *config.AgentConfig) *Agent {
-	if !strings.HasPrefix(cfg.Addr, "http://") {
-		cfg.Addr = "http://" + cfg.Addr
+	addr := cfg.Addr
+
+	if !strings.HasPrefix(addr, "http://") {
+		addr = "http://" + addr
 	}
 	return &Agent{
 		httpClient: &http.Client{
 			Timeout: time.Second * 5,
 		},
-		baseURL: cfg.Addr,
+		baseURL: addr,
 		tempStorage: &tempStorage{
 			gauges:   make(map[string]float64),
 			counters: make(map[string]int64),
