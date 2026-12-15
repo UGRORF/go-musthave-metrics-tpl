@@ -7,6 +7,7 @@ import (
 
 	"github.com/UGRORF/go-musthave-metrics-tpl/internal/config"
 	"github.com/stretchr/testify/assert"
+	"go.uber.org/zap"
 )
 
 func TestTempStorage(t *testing.T) {
@@ -126,7 +127,7 @@ func TestAgent_CollectMetrics(t *testing.T) {
 				ReportInterval: 10,
 				PollInterval:   2,
 			}
-			agent := NewAgent(agentConfig)
+			agent := NewAgent(agentConfig, zap.NewNop().Sugar())
 			for i := 0; i < tt.pollTimes; i++ {
 				agent.collectMetrics()
 			}
@@ -227,7 +228,7 @@ func TestAgent_SendMetrics(t *testing.T) {
 				ReportInterval: 10,
 				PollInterval:   2,
 			}
-			agent := NewAgent(agentConfig)
+			agent := NewAgent(agentConfig, zap.NewNop().Sugar())
 			agent.tempStorage = &tt.tempStorage
 			agent.sendMetrics()
 			assert.ElementsMatch(t, tt.want.paths, receivedPaths)
@@ -301,7 +302,7 @@ func TestAgent_SendRequest(t *testing.T) {
 				ReportInterval: 10,
 				PollInterval:   2,
 			}
-			agent := NewAgent(agentConfig)
+			agent := NewAgent(agentConfig, zap.NewNop().Sugar())
 			err := agent.sendRequest(srv.URL + tt.path)
 
 			if tt.want.expectedErr {
