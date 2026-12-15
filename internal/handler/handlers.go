@@ -3,13 +3,13 @@ package handler
 import (
 	"errors"
 	"html/template"
-	"log"
 	"net/http"
 	"strconv"
 
 	models "github.com/UGRORF/go-musthave-metrics-tpl/internal/model"
 	"github.com/UGRORF/go-musthave-metrics-tpl/internal/repository"
 	"github.com/go-chi/chi/v5"
+	"go.uber.org/zap"
 )
 
 const htmlTemplate = `<!DOCTYPE html>
@@ -46,10 +46,14 @@ type MetricService interface {
 
 type MetricHandler struct {
 	metricService MetricService
+	logger        *zap.SugaredLogger
 }
 
-func NewMetricHandler(metricService MetricService) *MetricHandler {
-	return &MetricHandler{metricService: metricService}
+func NewMetricHandler(metricService MetricService, logger *zap.SugaredLogger) *MetricHandler {
+	return &MetricHandler{
+		metricService: metricService,
+		logger:        logger,
+	}
 }
 
 func (s *MetricHandler) updateHandler(w http.ResponseWriter, r *http.Request) {
@@ -69,7 +73,7 @@ func (s *MetricHandler) updateHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err = s.metricService.UpdateCounter(nameMetric, value); err != nil {
-			log.Printf("failed to update counter %s: %v", nameMetric, err)
+			s.logger.Errorw("failed to update counter", "name", nameMetric, "value", value, "err", err)
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
@@ -80,7 +84,7 @@ func (s *MetricHandler) updateHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err = s.metricService.UpdateGauge(nameMetric, value); err != nil {
-			log.Printf("failed to update gauge %s: %v", nameMetric, err)
+			s.logger.Errorw("failed to update gauge", "name", nameMetric, "value", value, "err", err)
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
@@ -104,7 +108,7 @@ func (s *MetricHandler) getValueMetricHandler(w http.ResponseWriter, r *http.Req
 				http.Error(w, "Metric not found", http.StatusNotFound)
 				return
 			}
-			log.Printf("error getting counter %s: %v", nameMetric, err)
+			s.logger.Errorw("failed to get counter", "name", nameMetric, "err", err)
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
@@ -116,7 +120,7 @@ func (s *MetricHandler) getValueMetricHandler(w http.ResponseWriter, r *http.Req
 				http.Error(w, "Metric not found", http.StatusNotFound)
 				return
 			}
-			log.Printf("error getting gauge %s: %v", nameMetric, err)
+			s.logger.Errorw("failed to get gauge", "name", nameMetric, "err", err)
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
@@ -128,7 +132,7 @@ func (s *MetricHandler) getValueMetricHandler(w http.ResponseWriter, r *http.Req
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write([]byte(valueMetric)); err != nil {
-		log.Printf("error writing response: %v", err)
+		s.logger.Errorw("failed to write response", "name", nameMetric, "err", err)
 		return
 	}
 }
@@ -136,7 +140,7 @@ func (s *MetricHandler) getValueMetricHandler(w http.ResponseWriter, r *http.Req
 func (s *MetricHandler) getAllMetricsHandler(w http.ResponseWriter, r *http.Request) {
 	tmpl, err := template.New("metrics").Parse(htmlTemplate)
 	if err != nil {
-		log.Printf("error parsing template: %v", err)
+		s.logger.Errorw("failed to parse template", "err", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
@@ -148,14 +152,14 @@ func (s *MetricHandler) getAllMetricsHandler(w http.ResponseWriter, r *http.Requ
 
 	tempGauges, err := s.metricService.GetAllGauges()
 	if err != nil {
-		log.Printf("error getting gauges: %v", err)
+		s.logger.Errorw("failed to get all gauges", "err", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
 
 	tempCounters, err := s.metricService.GetAllCounters()
 	if err != nil {
-		log.Printf("error getting counters: %v", err)
+		s.logger.Errorw("failed to get all counters", "err", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
@@ -167,7 +171,7 @@ func (s *MetricHandler) getAllMetricsHandler(w http.ResponseWriter, r *http.Requ
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 
 	if err = tmpl.Execute(w, data); err != nil {
-		log.Printf("error executing template: %v", err)
+		s.logger.Errorw("failed to execute template", "err", err)
 		http.Error(w, "Error rendering template", http.StatusInternalServerError)
 		return
 	}

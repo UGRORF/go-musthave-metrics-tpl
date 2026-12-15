@@ -8,6 +8,7 @@ import (
 	"github.com/UGRORF/go-musthave-metrics-tpl/internal/repository"
 	"github.com/UGRORF/go-musthave-metrics-tpl/internal/service"
 	"github.com/stretchr/testify/assert"
+	"go.uber.org/zap"
 )
 
 func TestServer_UpdateHandler(t *testing.T) {
@@ -154,8 +155,8 @@ func TestServer_UpdateHandler(t *testing.T) {
 			w := httptest.NewRecorder()
 			metricStorage := repository.NewMemStorage()
 			metricService := service.NewMetricService(metricStorage)
-			metricHandler := NewMetricHandler(metricService)
-			r := routerInit(metricHandler)
+			metricHandler := NewMetricHandler(metricService, zap.NewNop().Sugar())
+			r := routerInit(metricHandler, zap.NewNop().Sugar())
 			r.ServeHTTP(w, request)
 
 			res := w.Result()

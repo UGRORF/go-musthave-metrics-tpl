@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/UGRORF/go-musthave-metrics-tpl/internal/config"
+	"go.uber.org/zap"
 )
 
 type Agent struct {
@@ -17,9 +18,10 @@ type Agent struct {
 	tempStorage    *tempStorage
 	pollInterval   time.Duration
 	reportInterval time.Duration
+	logger         *zap.SugaredLogger
 }
 
-func NewAgent(cfg *config.AgentConfig) *Agent {
+func NewAgent(cfg *config.AgentConfig, logger *zap.SugaredLogger) *Agent {
 	addr := cfg.Addr
 
 	if !strings.HasPrefix(addr, "http://") {
@@ -36,6 +38,7 @@ func NewAgent(cfg *config.AgentConfig) *Agent {
 		},
 		pollInterval:   time.Second * time.Duration(cfg.PollInterval),
 		reportInterval: time.Second * time.Duration(cfg.ReportInterval),
+		logger:         logger,
 	}
 }
 
@@ -80,14 +83,14 @@ func (a *Agent) sendMetrics() {
 	for k, v := range a.tempStorage.gauges {
 		url := fmt.Sprintf("%s/update/gauge/%s/%v", a.baseURL, k, v)
 		if err := a.sendRequest(url); err != nil {
-			fmt.Printf("error send request for gauge %s: %v\n", k, err)
+			a.logger.Errorw("Failed to send metrics for gauge", "name", k, "err", err)
 			continue
 		}
 	}
 	for k, v := range a.tempStorage.counters {
 		url := fmt.Sprintf("%s/update/counter/%s/%d", a.baseURL, k, v)
 		if err := a.sendRequest(url); err != nil {
-			fmt.Printf("cannot send request for counter %s: %v\n", k, err)
+			a.logger.Errorw("Failed to send metrics for counter", "name", k, "err", err)
 			continue
 		}
 		a.tempStorage.counters[k] = 0
